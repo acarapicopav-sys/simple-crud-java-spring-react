@@ -1,0 +1,32 @@
+services:
+  database:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: simple_crud
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d simple_crud"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build: ./simple-crud-api
+    ports:
+      - "8081:8080"
+    depends_on:
+      database:
+        condition: service_healthy
+
+  frontend:
+    build: ./simple-crud-frontend
+    ports:
+      - "3001:3000"
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
